@@ -8,19 +8,22 @@ import type { Course } from '@/types';
 export interface CourseTab {
   slug: string; // 'all' = no filter
   label: string;
+  /** icon key (see constants/icons.ts, plus 'om' and 'meditation'); comes from the admin Categories page */
+  icon?: string;
 }
 
-// Category chips under the banner (order = display order)
+// Category chips under the banner while the real list loads (or if the API is down). Once the API answers, the chips
+// come from the Categories page of the admin panel.
 export const COURSE_TABS: CourseTab[] = [
   { slug: 'all', label: 'All Courses' },
-  { slug: 'sanatan-lifestyle', label: 'Sanatan Lifestyle' },
-  { slug: 'vedic-astrology', label: 'Vedic Astrology' },
-  { slug: 'vastu-shastra', label: 'Vastu Shastra' },
-  { slug: 'bhagavad-gita', label: 'Bhagavad Gita' },
-  { slug: 'mantra-science-healing', label: 'Mantra Science & Healing' },
-  { slug: 'yoga-meditation', label: 'Yoga & Meditation' },
-  { slug: 'ancient-texts', label: 'Ancient Texts' },
-  { slug: 'lifestyle-wellbeing', label: 'Lifestyle & Wellbeing' },
+  { slug: 'sanatan-lifestyle', label: 'Sanatan Lifestyle', icon: 'flower' },
+  { slug: 'vedic-astrology', label: 'Vedic Astrology', icon: 'orbit' },
+  { slug: 'vastu-shastra', label: 'Vastu Shastra', icon: 'house' },
+  { slug: 'bhagavad-gita', label: 'Bhagavad Gita', icon: 'book-open' },
+  { slug: 'mantra-science-healing', label: 'Mantra Science & Healing', icon: 'om' },
+  { slug: 'yoga-meditation', label: 'Yoga & Meditation', icon: 'meditation' },
+  { slug: 'ancient-texts', label: 'Ancient Texts', icon: 'scroll-text' },
+  { slug: 'lifestyle-wellbeing', label: 'Lifestyle & Wellbeing', icon: 'sprout' },
 ];
 
 // Category links used elsewhere on the site (home page cards) -> chip on this page

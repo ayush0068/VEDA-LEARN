@@ -1,3 +1,4 @@
+const Category = require('../models/Category');
 const { COURSE_BADGES, COURSE_CATEGORIES, COURSE_LANGUAGES, HIGHLIGHT_LABELS } = require('../config/courseOptions');
 const Course = require('../models/Course');
 const CourseContent = require('../models/CourseContent');
@@ -102,14 +103,18 @@ const isEmptyContent = (c) =>
 // options / list / details
 // ------------------------------------------------------------------------------------------------
 const getOptions = async () => {
-  const [usedCategories, courseTeachers, teacherUsers] = await Promise.all([
+  const [usedCategories, courseTeachers, teacherUsers, managed] = await Promise.all([
     Course.distinct('category'),
     Course.distinct('instructor'),
     User.find({ role: 'instructor', isActive: true }).select('name').lean(),
+    Category.find({}).sort({ order: 1 }).select('slug name isActive').lean(),
   ]);
 
-  const known = new Set(COURSE_CATEGORIES.map((c) => c.value));
-  const categories = [...COURSE_CATEGORIES, ...usedCategories.filter((s) => s && !known.has(s)).map((s) => ({ value: s, label: prettify(s) }))];
+  // the Categories page is the source of truth; hidden ones stay pickable (a course may still sit in one).
+  // Before any category exists, the built-in list is used; categories courses use but nobody created are added too.
+  const base = managed.length ? managed.map((c) => ({ value: c.slug, label: c.isActive === false ? `${c.name} (hidden)` : c.name })) : COURSE_CATEGORIES;
+  const known = new Set(base.map((c) => c.value));
+  const categories = [...base, ...usedCategories.filter((s) => s && !known.has(s)).map((s) => ({ value: s, label: prettify(s) }))];
   const instructors = [...new Set([...teacherUsers.map((u) => u.name), ...courseTeachers].filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
   return {

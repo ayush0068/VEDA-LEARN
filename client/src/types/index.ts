@@ -19,6 +19,10 @@ export interface Feature {
   description: string;
   icon: string;
   order?: number;
+  /** false = managed in admin as 'not on the homepage' (still a Courses-page filter) */
+  onHome?: boolean;
+  /** live courses in this category */
+  courseCount?: number;
 }
 
 export interface ApiListResponse<T> {
@@ -40,6 +44,10 @@ export interface Category {
   image: string;
   icon: string;
   order?: number;
+  /** false = not on the homepage (set in the admin Categories page); still a filter on the Courses page */
+  onHome?: boolean;
+  /** live courses in this category */
+  courseCount?: number;
 }
 
 export interface Course {

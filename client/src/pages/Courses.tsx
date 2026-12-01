@@ -8,8 +8,10 @@ import CoursesHero from '@/components/courses/CoursesHero';
 import FilterBar, { EMPTY_FILTERS, SortSelect } from '../components/courses/FilterBar';
 import type { Filters } from '../components/courses/FilterBar';
 import { CATALOG_PAGE_SIZE, CATEGORY_ALIASES, COURSE_TABS } from '@/constants/courseCatalog';
+import { useCategories } from '@/hooks/useCategories';
 import { useCourseCatalog } from '@/hooks/useCourseCatalog';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import type { CourseTab } from '@/constants/courseCatalog';
 import type { Course } from '@/types';
 
 const matchesDuration = (weeks: number | undefined, bucket: string) => {
@@ -51,7 +53,17 @@ export default function Courses() {
 
   // category + search live in the URL (home page category cards and the navbar search link here)
   const rawCategory = params.get('category') ?? 'all';
-  const category = COURSE_TABS.some((t) => t.slug === rawCategory) ? rawCategory : (CATEGORY_ALIASES[rawCategory] ?? 'all');
+
+  // chips: the built-in list first, then the real categories from the admin panel (only those that have courses)
+  const { categories, source } = useCategories();
+  const tabs = useMemo<CourseTab[]>(() => {
+    if (source !== 'api') return COURSE_TABS;
+    const fromApi = categories
+      .filter((c) => c.courseCount === undefined || c.courseCount > 0 || c.slug === rawCategory)
+      .map((c) => ({ slug: c.slug, label: c.name, icon: c.icon }));
+    return [{ slug: 'all', label: 'All Courses' }, ...fromApi];
+  }, [categories, source, rawCategory]);
+  const category = tabs.some((t) => t.slug === rawCategory) ? rawCategory : source === 'api' ? 'all' : (CATEGORY_ALIASES[rawCategory] ?? 'all');
 
   const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS, query: params.get('q') ?? '' });
   const [page, setPage] = useState(0);
@@ -103,7 +115,7 @@ export default function Courses() {
   return (
     <>
       <CoursesHero />
-      <CategoryTabs active={category} onChange={setCategory} />
+      <CategoryTabs tabs={tabs} active={category} onChange={setCategory} />
 
       <section className="pb-8 pt-3 lg:pb-10 lg:pt-4" aria-label="Browse courses">
         <FilterBar filters={filters} onChange={patchFilters} />

@@ -53,7 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Course Management',
     items: [
       { label: 'Courses', to: '/courses', icon: BookOpen, module: 'courses' },
-      { label: 'Categories', to: '/categories', icon: LayoutGrid },
+      { label: 'Categories', to: '/categories', icon: LayoutGrid, module: 'categories' },
       { label: 'Modules & Lessons', to: '/modules-lessons', icon: Layers, module: 'curriculum' },
       { label: 'Quizzes & Assignments', to: '/quizzes-assignments', icon: ClipboardCheck, module: 'assessments' },
       { label: 'Certificates', to: '/certificates', icon: Award },

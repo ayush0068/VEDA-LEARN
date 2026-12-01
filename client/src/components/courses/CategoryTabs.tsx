@@ -1,6 +1,6 @@
-import { BookOpen, Flower2, House, LayoutGrid, Orbit, ScrollText, Sprout } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { COURSE_TABS } from '@/constants/courseCatalog';
+import { LayoutGrid } from 'lucide-react';
+import type { CourseTab } from '@/constants/courseCatalog';
+import { getIcon } from '@/constants/icons';
 
 /** Simple seated-meditation figure (lucide has no yoga icon) */
 function MeditationIcon() {
@@ -12,35 +12,34 @@ function MeditationIcon() {
   );
 }
 
-const ICONS: Record<string, ReactNode> = {
-  all: <LayoutGrid size={24} strokeWidth={1.5} aria-hidden />,
-  'sanatan-lifestyle': <Flower2 size={24} strokeWidth={1.4} aria-hidden />,
-  'vedic-astrology': <Orbit size={24} strokeWidth={1.4} aria-hidden />,
-  'vastu-shastra': <House size={24} strokeWidth={1.4} aria-hidden />,
-  'bhagavad-gita': <BookOpen size={24} strokeWidth={1.4} aria-hidden />,
-  'mantra-science-healing': (
-    <span className="font-deva text-[1.5rem] font-bold leading-none" aria-hidden>
-      ॐ
-    </span>
-  ),
-  'yoga-meditation': <MeditationIcon />,
-  'ancient-texts': <ScrollText size={24} strokeWidth={1.4} aria-hidden />,
-  'lifestyle-wellbeing': <Sprout size={24} strokeWidth={1.4} aria-hidden />,
-};
+function TabIcon({ name }: { name?: string }) {
+  if (name === 'all') return <LayoutGrid size={24} strokeWidth={1.5} aria-hidden />;
+  if (name === 'om') {
+    return (
+      <span className="font-deva text-[1.5rem] font-bold leading-none" aria-hidden>
+        ॐ
+      </span>
+    );
+  }
+  if (name === 'meditation') return <MeditationIcon />;
+  const Icon = getIcon(name ?? '');
+  return <Icon size={24} strokeWidth={1.4} aria-hidden />;
+}
 
 interface CategoryTabsProps {
+  tabs: CourseTab[];
   active: string;
   onChange: (slug: string) => void;
 }
 
-export default function CategoryTabs({ active, onChange }: CategoryTabsProps) {
+export default function CategoryTabs({ tabs, active, onChange }: CategoryTabsProps) {
   return (
     <nav
       aria-label="Course categories"
       className="relative z-10 -mt-8 rounded-t-[1.75rem] border-t border-gold/20 bg-ivory shadow-[0_-14px_30px_-20px_rgba(90,45,15,0.45)]"
     >
       <ul className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-3 py-3.5 [scrollbar-width:none] sm:px-6 lg:justify-between lg:gap-0 lg:px-8 lg:py-4 [&::-webkit-scrollbar]:hidden">
-        {COURSE_TABS.map((tab) => {
+        {tabs.map((tab) => {
           const isActive = tab.slug === active;
           return (
             <li key={tab.slug} className="shrink-0">
@@ -61,7 +60,7 @@ export default function CategoryTabs({ active, onChange }: CategoryTabsProps) {
                       : 'border border-gold/25 bg-gold-pale/50 text-veda-brown'
                   }`}
                 >
-                  {ICONS[tab.slug]}
+                  <TabIcon name={tab.slug === 'all' ? 'all' : tab.icon} />
                 </span>
                 <span className="text-[0.68rem] leading-tight lg:text-[0.8rem]">{tab.label}</span>
               </button>

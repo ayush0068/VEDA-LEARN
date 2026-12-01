@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 
 /**
  * Course categories shown on the homepage ("Explore Our Course Categories").
- * Courses will reference a category by its slug later; the admin panel will manage these.
+ * Courses reference a category by its slug. The admin panel (Categories) manages these; this collection is the single
+ * source of truth for the homepage cards, the Courses-page filter chips and the course form's category list.
  */
 const categorySchema = new mongoose.Schema(
   {
@@ -14,7 +15,9 @@ const categorySchema = new mongoose.Schema(
     // lucide icon key used as fallback when the image is missing
     icon: { type: String, default: 'sparkles', trim: true },
     order: { type: Number, default: 0, index: true },
+    // isActive = visible on the website at all; onHome = also shown in the homepage "Explore Our Course Categories" section
     isActive: { type: Boolean, default: true },
+    onHome: { type: Boolean, default: true },
   },
   { timestamps: true },
 );

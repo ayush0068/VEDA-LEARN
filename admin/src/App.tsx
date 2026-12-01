@@ -4,6 +4,7 @@ import RequirePermission from '@/components/auth/RequirePermission';
 import AdminLayout from '@/components/layout/AdminLayout';
 import AdminsRoles from '@/pages/AdminsRoles';
 import ComingSoon from '@/pages/ComingSoon';
+import Categories from '@/pages/Categories';
 import Courses from '@/pages/Courses';
 import Dashboard from '@/pages/Dashboard';
 import Instructors from '@/pages/Instructors';
@@ -47,6 +48,7 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="courses" element={<Guard module="courses"><Courses /></Guard>} />
         <Route path="courses/new" element={<Guard module="courses" level="edit"><Courses startWithAdd /></Guard>} />
+        <Route path="categories" element={<Guard module="categories"><Categories /></Guard>} />
         <Route path="instructors" element={<Guard module="instructors"><Instructors /></Guard>} />
         <Route path="instructors/new" element={<Guard module="instructors" level="edit"><Instructors startWithAdd /></Guard>} />
         <Route path="students" element={<Guard module="students"><Students /></Guard>} />

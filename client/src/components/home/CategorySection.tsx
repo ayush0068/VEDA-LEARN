@@ -40,7 +40,7 @@ export default function CategorySection() {
 
         {/* mobile: swipeable row, tablet: 3 columns, desktop: 5 columns */}
         <ul className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-pl-4 gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden">
-          {categories.map((category, index) => (
+          {categories.filter((c) => c.onHome !== false).map((category, index) => (
             <li key={category.slug} className="w-[68%] shrink-0 snap-start sm:w-auto">
               <CategoryCard category={category} index={index} />
             </li>

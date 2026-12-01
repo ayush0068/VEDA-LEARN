@@ -37,6 +37,7 @@ const RESOURCES = {
   students: { module: 'students', noun: 'student' },
   instructors: { module: 'instructors', noun: 'instructor' },
   courses: { module: 'courses', noun: 'course' },
+  categories: { module: 'categories', noun: 'category' },
   curriculum: { module: 'curriculum', noun: 'curriculum' },
   assessments: { module: 'assessments', noun: 'assessment' },
   'live-classes': { module: 'liveClasses', noun: 'live class' },
@@ -51,12 +52,13 @@ const SPECIAL = {
   reorder: { action: 'reorder', verb: 'Reordered' },
   duplicate: { action: 'duplicate', verb: 'Duplicated' },
   move: { action: 'move', verb: 'Moved' },
+  sync: { action: 'sync', verb: 'Imported categories from courses:' },
   'bulk-status': { action: 'bulk_status', verb: 'Changed the status of' },
 };
 const BY_METHOD = { POST: { action: 'create', verb: 'Created' }, PATCH: { action: 'update', verb: 'Updated' }, PUT: { action: 'update', verb: 'Updated' }, DELETE: { action: 'delete', verb: 'Deleted' } };
 
 const HEX24 = /^[a-f0-9]{24}$/i;
-const RESERVED = new Set(['options', 'upload', 'course', 'courses', 'modules', 'lessons', 'schedule', 'activity', 'overview']);
+const RESERVED = new Set(['options', 'reorder', 'bulk-status', 'sync', 'upload', 'course', 'courses', 'modules', 'lessons', 'schedule', 'activity', 'overview']);
 
 /** works out what a request means from its method + path, e.g. DELETE /api/admin/students/<id> */
 const describeRequest = (method, originalUrl) => {
@@ -79,7 +81,7 @@ const describeRequest = (method, originalUrl) => {
     if (last === 'chunk') return { skip: true };
     info = last === 'start' ? { action: 'recording_start', verb: 'Started recording' } : last === 'finish' ? { action: 'recording_save', verb: 'Saved the recording' } : { action: 'recording_delete', verb: 'Deleted the recording' };
     noun = 'live class';
-  } else if (segs[0] === 'courses' && segs[1] === 'upload') {
+  } else if ((segs[0] === 'courses' || segs[0] === 'categories') && segs[1] === 'upload') {
     info = { action: 'upload', verb: 'Uploaded' };
     noun = `a ${segs[2] || 'file'}`;
   } else if (segs[0] === 'assessments' && segs[1] === 'submissions' && String(method).toUpperCase() === 'PATCH') {
@@ -89,7 +91,7 @@ const describeRequest = (method, originalUrl) => {
   }
 
   let targetId = segs.slice(1).find((s) => HEX24.test(s)) || '';
-  if (!targetId && segs[0] === 'courses' && segs[1] && !RESERVED.has(segs[1])) targetId = segs[1];
+  if (!targetId && (segs[0] === 'courses' || segs[0] === 'categories') && segs[1] && !RESERVED.has(segs[1])) targetId = segs[1];
   if (!targetId && segs[0] === 'curriculum' && segs[1] === 'course' && segs[2]) targetId = segs[2];
 
   return { skip: false, module: resource.module, noun, targetId, action: `${noun.replace(/^a /, '').replace(/\s+/g, '_')}.${info.action}`, verb: info.verb };
@@ -121,6 +123,7 @@ const labelBeforeDelete = async (info) => {
   try {
     const model = (name) => require(`../models/${name}`);
     if (info.module === 'students' || info.module === 'instructors' || info.module === 'team') return HEX24.test(id) ? (await model('User').findById(id).select('name').lean())?.name || '' : '';
+    if (info.module === 'categories') return (await model('Category').findOne({ slug: id }).select('name').lean())?.name || '';
     if (info.module === 'courses') return (await model('Course').findOne({ slug: id }).select('title').lean())?.title || '';
     if (info.module === 'liveClasses') return HEX24.test(id) ? (await model('LiveClass').findById(id).select('title').lean())?.title || '' : '';
     if (info.module === 'assessments' && HEX24.test(id) && (info.noun === 'quiz' || info.noun === 'assignment')) {
